@@ -80,6 +80,20 @@ GFF3 requires (a PanSN name `HG002#1#chr1` is written `HG002%231%23chr1`).
 **`plot`** redraws `overview.*` (`geneflow`; `--trio` names its lead trio) or `report.*` (`subgenomes`) in the run
 folder.
 
+**`view`** (from a `genotype` run on assemblies; in RUN/view, or `-o`)
+
+| File | What it holds | Coordinates |
+|---|---|---|
+| `index.html` | the genome browser: its code and styles, and the run's genomes, sequences (from each FASTA index, else the loci's own) and data files | |
+| `data/loci.js` | every locus in `loci.tsv` order: family, superfamily, clade, length, LTR length, TSD, discovering genomes, flags, each genome's state and tier, which data file holds its coordinates there, and with `--names` its name | |
+| `data/g<G>_c<C>.js` | genome G's loci (G counts genomes in sheet order from 0) on a run of its sequences, sorted by position: position, strand, K2P, flags, member element; one file per large chromosome, many scaffolds per file | 1-based closed |
+| `data/t<T>_c<C>.js` | the `--track` files, cut alike: features (name, type, strand) or a signal's values | 1-based closed (BED and bedGraph tracks shifted from 0-based half-open) |
+| `view.html` | with `--single-file`, all of these in one page | |
+
+Each data file is one line of JavaScript, `synltrChunk(name, base64)`, the browser's way to read a file beside a
+page opened from disk; the base64 holds gzip-compressed numeric columns (`src/synltr/view/pack.py` describes the
+layout). A rerun replaces `index.html` and the data files of these names, nothing else.
+
 **`sim`**
 
 | Command | Files | Coordinates |

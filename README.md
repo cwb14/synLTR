@@ -62,6 +62,7 @@ These are the quick start's lines, each run in its toy's folder:
 synltr genotype samples.tsv -o out -t 4                    # assemblies: presence/absence calls
 synltr geneflow samples.tsv -o out -t 4 --trio A1,B1,C1    # the same calls (reused), then gene flow
 synltr plot out                                            # redraw the figure
+synltr view out                                            # a genome browser of the loci: out/view/index.html
 synltr geneflow --screen samples.tsv -o screen -t 4        # LTR-RT libraries only
 synltr genotype samples.tsv -o out -t 4                    # long reads on one reference
 synltr source out -t 4                                     # source copies of the new insertions in out/
@@ -163,6 +164,7 @@ library files; on read sets the reference FASTA; none for `subgenomes`, whose st
 `work/` holds the cache a rerun resumes from, and a `.done.json` beside a file marks it finished, so a rerun skips it.
 
 - `genotype`: `loci.tsv` (each insertion's states; 1-based closed), `pav.vcf.gz` (POS: the base before the insertion).
+- `view`: `view/index.html` and its `view/data/` folder, the genome browser (below).
 - `geneflow` (and `--screen`): `findings.txt`, `stats.tsv`, `tracts.<R>.bed` (0-based half-open), `overview.pdf`.
 - Reads: `reads.genotypes.tsv`, `reads.sources.tsv` (1-based closed), `reads.vcf.gz` (POS: the base before the element).
 - `subgenomes`: `chromosomes.tsv` (subgenomes and homoeologs), `dating.tsv` (split and merger ages), `report.pdf`.
@@ -186,6 +188,34 @@ Every file of every command, with what it holds and its coordinates: [docs/outpu
   - D_ins: insertions R shares with D and S lacks, against those S shares with D and R lacks.
   - D3: sequence differences of ortholog triples, positive when R's copy is closer to D's than S's copy is.
   - D_self: ABBA against BABA sites in D's LTRs, each site's ancestral base read from the element's other LTR.
+
+## Browsing the loci
+
+`synltr view out` turns a genotype run on assemblies into a genome browser: `out/view/index.html` and its
+`out/view/data/` folder. Open index.html in a web browser (current Chrome, Edge, Firefox or Safari). It needs no
+server and no internet, so you can copy the folder from a cluster to your laptop (`scp -r`, or zip it) and open it
+there; keep `data/` next to `index.html`.
+
+- Rows are genomes and columns are loci, laid along one genome's sequences, the **backbone** (*Genome* menu).
+  Zoomed in, each locus is a column coloured by every genome's state (P, S, T, E, D, O, G, U); zoomed out, each
+  pixel shows how many of its loci each genome has present, absent or missing, or the share that differ from the
+  backbone. Loci the backbone lacks sit at their empty site, so every genome's insertions show on any backbone.
+- Drag to pan, Ctrl (or ⌘) + scroll to zoom, double-click to zoom in, drag along the ruler to zoom to a stretch.
+  Click a locus for its position and state in every genome; click a genome's position there to follow that genome
+  instead. `[` and `]` step through the loci that pass the filters.
+- The search box takes a region (`chr1:1-2,000,000`, `B97:chr3`), a locus (`L0001234`), an element
+  (`B73|chr1:100-9000`) or text to match families. The panel filters loci (family, superfamily, clade, length, how
+  many genomes carry it, whether the backbone does, call tier, flags) and hides or reorders genomes.
+- Export saves the view as a figure (SVG or PNG, with its legend), the loci in view as a table, or a link that
+  reopens the same view (genome, region, filters).
+- `--single-file` writes one HTML file instead (default `out/view.html`): one file to send, slower to open on a
+  large run. `--track LABEL=FILE` adds a track in genome LABEL's coordinates: genes or any features (GFF3, BED) or a
+  signal (bedGraph), such as a geneflow run's `tracts.<R>.bed`; the same files can also be dropped on the open page.
+  `--names` takes a table of lid and name, a name per locus shown, searched and filtered beside its family: LTR_peel
+  numbers families within each genome, so a name that holds across genomes (from a shared library or a curated
+  annotation) is the way to follow one family through all of them. `--title` names the page.
+- Data files are read only for the sequences on screen, so a whole pangenome opens quickly; the browser keeps
+  what it has read.
 
 ## Development
 

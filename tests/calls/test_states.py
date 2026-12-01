@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from synltr.calls.states import (
+    ALLELE_NAMES,
     ALLELES,
     FLAGS,
     INFERRED_ABSENT,
@@ -44,6 +45,10 @@ def test_call_class_takes_any_iterable_and_rejects_unknown_letters():
     assert call_class(iter(["E", "D"])) == "absent"
     with pytest.raises(ValueError, match="unknown allele"):
         call_class("Q")
+
+
+def test_every_allele_has_one_name_in_order():
+    assert "".join(ALLELE_NAMES) == ALLELES and all(ALLELE_NAMES.values())
 
 
 def test_flags_registry():

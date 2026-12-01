@@ -62,6 +62,17 @@ reference haplotypes.
   insertions present in the reference can be genotyped.
 - `source` reports the nearest fixed copy, a proxy for the parent (the true parent may be unsampled or lost).
 
+## Genome browser (`view`)
+
+synLTR's own numbers, measured on 2026-11-30 with synltr 0.2.0 plus the unreleased `view` command, on a
+`genotype` run of the 26 maize NAM founder assemblies (656,506 loci, 26 genomes, 14.2 million positioned calls):
+
+- Writing the viewer: 89 s and 0.9 GB at peak on one core of a Purdue Anvil node (a 2-core Slurm job; record: its
+  job log, `view.22491013.log`, kept beside the run). 261 data files, 111 MB, of which `data/loci.js` is 15 MB.
+- In the browser (headless Chromium 159, from local disk): the page showed B73's chr1 0.7 s after opening; a frame
+  took about 25 ms on a whole chromosome (80,000 loci) and 85 ms on all sequences at once (543,000 loci); clicking
+  a locus showed its 26 positions in 0.6 s; the page held about 270 MB.
+
 ## Subgenomes (`subgenomes`)
 
 Limits:

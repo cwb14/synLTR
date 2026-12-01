@@ -10,7 +10,7 @@ UNITS = [
     ("routes", 1), ("routes.library", 1), ("routes.assembly", 1), ("routes.reads", 1),
     ("calls", 2),
     ("analyses", 3), ("analyses.geneflow", 3), ("analyses.subgenomes", 3), ("analyses.source", 3),
-    ("plot", 4), ("sim", 4),
+    ("plot", 4), ("sim", 4), ("view", 4),
     ("cli", 5), ("__main__", 6),
 ]
 ROOT_PACKAGE = "synltr"

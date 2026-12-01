@@ -39,7 +39,7 @@ from synltr.io.samples import Sample
 
 ENV = {**os.environ, "NUMPY_MADVISE_HUGEPAGE": "0", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
 REPO = Path(__file__).resolve().parents[1]
-COMMANDS = ("subgenomes", "genotype", "geneflow", "source", "plot", "sim")
+COMMANDS = ("subgenomes", "genotype", "geneflow", "source", "plot", "view", "sim")
 FIGURE = ("overview.png", "overview.pdf", "overview_numbers.tsv")
 
 
@@ -218,11 +218,12 @@ def _subparsers(parser: argparse.ArgumentParser) -> dict[str, argparse.ArgumentP
 
 
 def test_commands_and_options_as_designed():
-    """The six commands, and each one's options: -t/--threads, -v/--verbose, -o/--outdir (not plot: its run folder
+    """The seven commands, and each one's options: -t/--threads, -v/--verbose, -o/--outdir (not plot: its run folder
     is both its input and its output) and --version, then its own."""
     own = {"subgenomes": {"-n", "--assign", "--mu", "--seed"},
            "genotype": {"--pair", "--paf", "--ploidy", "--min-mapq"},
-           "geneflow": {"--screen", "--trio", "--identity", "--paf"}, "source": set(), "plot": {"--trio"}}
+           "geneflow": {"--screen", "--trio", "--identity", "--paf"}, "source": set(), "plot": {"--trio"},
+           "view": {"--single-file", "--track", "--names", "--title"}}
     commands = _subparsers(cli._parser())
     assert set(commands) == set(COMMANDS)
     for name, extra in own.items():

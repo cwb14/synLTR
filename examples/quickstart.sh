@@ -46,6 +46,8 @@ step "   geneflow: the genotypes reused, then the analyses of recipient A1, sist
 synltr geneflow samples.tsv -o out -t "$T" --trio A1,B1,C1
 step "   plot: the overview figure redrawn"
 synltr plot out
+step "   view: a genome browser of the loci -> out/view/index.html (open it in a web browser)"
+synltr view out
 step "   sim score: C1's elements called in A1, against the simulated truth -> score/"
 synltr sim score --calls out/pairs/C1__A1.calls.tsv.gz --elements out/work/elements/C1.tsv \
   --truth truth/C1__A1.tsv -o score/C1__A1

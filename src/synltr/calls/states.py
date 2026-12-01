@@ -16,8 +16,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-ALLELES = "PSTEADOGNU"  # P intact copy, S solo LTR, T truncated, E empty site observed, A absent inferred,
-# D deletion, O other sequence, G assembly gap, N null haplotype (reads), U unresolved
+ALLELES = "PSTEADOGNU"  # named in ALLELE_NAMES, in this order
+ALLELE_NAMES = {"P": "intact copy", "S": "solo LTR", "T": "truncated copy", "E": "empty site",
+                "A": "absent (inferred)", "D": "deletion", "O": "other sequence", "G": "assembly gap",
+                "N": "null haplotype", "U": "unresolved"}  # N is a reads-route state
 PAIR_STATES = tuple(a for a in ALLELES if a != "N")  # what a pair call holds: N is a reads-route state
 PRESENT = frozenset("PST")
 OBSERVED_ABSENT = frozenset("E")

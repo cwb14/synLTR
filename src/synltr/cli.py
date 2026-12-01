@@ -24,6 +24,7 @@ COMMANDS: dict[str, str] = {
     "geneflow": "synltr.analyses.geneflow.run:main",
     "source": "synltr.analyses.source:main",
     "plot": "synltr.plot.run:main",
+    "view": "synltr.view.build:main",
     "sim": "synltr.sim.cli:main",
 }
 
@@ -154,6 +155,25 @@ def _source_options(p: argparse.ArgumentParser) -> None:
                    help="write the tables to DIR instead, with the source run's manifest.json (default: RUN)")
 
 
+def _view_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("run", type=Path, metavar="RUN",
+                   help="folder of a finished genotype run on assemblies: its loci.tsv, and manifest.json for the "
+                        "genomes' FASTA indexes (sequence names and lengths)")
+    p.add_argument("-o", "--outdir", type=Path, metavar="PATH",
+                   help="the viewer's folder (default: RUN/view), or with --single-file its HTML file (default: "
+                        "RUN/view.html)")
+    p.add_argument("--single-file", action="store_true",
+                   help="write one HTML file that holds all the data: one file to send, slower to open on a large "
+                        "run")
+    p.add_argument("--track", action="append", metavar="LABEL=FILE",
+                   help="add a track in genome LABEL's coordinates: features (GFF3, BED) or a signal (bedGraph), "
+                        "optionally gzipped; repeat for more")
+    p.add_argument("--names", metavar="FILE",
+                   help="a table of lid and name (TSV, header lid, name; or two columns): a name per locus, shown, "
+                        "searched and filtered beside its family (such as a family that holds across genomes)")
+    p.add_argument("--title", metavar="TEXT", help="the page's title (default: the run folder's last two names)")
+
+
 # subcommand -> (one-line help, function adding its own options)
 _SUBCOMMANDS = {
     "subgenomes": (("subgenomes of one polyploid genome from its LTR-RT library: homoeologs, split and merger ages, "
@@ -165,6 +185,8 @@ _SUBCOMMANDS = {
     "source": ("likely source copy of each new insertion of a read genotyping run, with the evidence to judge it",
                _source_options),
     "plot": ("redraw the figure of a finished run", _plot_options),
+    "view": ("a genome browser of a genotype run's loci, as a page that opens in any web browser",
+             _view_options),
     "sim": ("simulate genomes with known truth (pop, nucleus), or score calls against it (score)", None),
 }
 
@@ -215,7 +237,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", metavar="command")
     for name in COMMANDS:
         what, options = _SUBCOMMANDS.get(name, (f"{name} command", None))
-        parents = [common] if name in ("plot", "source") else [version] if name == "sim" else [common, outdir]
+        parents = [common] if name in ("plot", "source", "view") else [version] if name == "sim" else [common, outdir]
         p = sub.add_parser(name, parents=parents, allow_abbrev=False, help=what, description=what)
         if options is not None:
             options(p)

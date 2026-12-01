@@ -32,6 +32,9 @@ synltr = "synltr.cli:entry"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"synltr.view" = ["assets/*"]  # the genome browser's page
+
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 pythonpath = ["tests"]

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · synLTR view</title>
+<style>/*{{CSS}}*/</style>
+<script>var __synltr = {q: [], sink: null}; function synltrChunk(n, d) { if (__synltr.sink) __synltr.sink(n, d); else __synltr.q.push([n, d]); }</script>
+<script type="application/json" id="synltr-meta">{{META}}</script>
+</head>
+<body>
+<header id="bar">
+  <span id="brand">synLTR</span>
+  <span id="runtitle"></span>
+  <label class="ctl" title="The genome whose coordinates the view follows (the backbone). Every other genome's row shows its state at the same loci.">Genome <select id="genome"></select></label>
+  <select id="seq" title="Sequence of the backbone genome"></select>
+  <form id="searchform" autocomplete="off">
+    <input id="search" type="search" spellcheck="false" placeholder="chr1:1-2,000,000 · L0001234 · family · B97:chr3"
+           title="A region (sequence[:start-end], k and M allowed; prefix a genome label to switch genome), a locus (L0001234), an element name (B73|chr1:100-9000), or text to filter families by">
+    <button type="submit">Go</button>
+  </form>
+  <span class="grp">
+    <button id="zoomout" title="Zoom out (-)">&minus;</button><button id="zoomin" title="Zoom in (+)">+</button><button id="whole" title="Whole sequence (Home)">&#8596;</button>
+  </span>
+  <span class="grp">
+    <button id="prev" title="Previous locus that passes the filters ([)">&#9664;</button><button id="next" title="Next locus that passes the filters (])">&#9654;</button>
+  </span>
+  <span class="spacer"></span>
+  <button id="sidebtn" title="Filters, genomes and display" aria-pressed="false">&#9776; Panel</button>
+  <span class="menu">
+    <button id="exportbtn" title="Save the view">Export &#9662;</button>
+    <span id="exportmenu" class="popup" hidden>
+      <button data-x="svg">Figure (SVG, vector)</button>
+      <button data-x="png">Figure (PNG, high resolution)</button>
+      <button data-x="tsv">Loci in view (TSV)</button>
+      <button data-x="link">Copy link to this view</button>
+    </span>
+  </span>
+  <button id="helpbtn" title="Help (?)">?</button>
+</header>
+<div id="hits" class="popup" hidden></div>
+<div id="main">
+  <aside id="side" hidden>
+    <nav id="tabs">
+      <button data-tab="filters" class="on">Filters</button><button data-tab="genomes">Genomes</button><button data-tab="summary">Summary</button><button data-tab="display">Display</button>
+    </nav>
+    <div id="tab-filters" class="tab"></div>
+    <div id="tab-genomes" class="tab" hidden></div>
+    <div id="tab-summary" class="tab" hidden></div>
+    <div id="tab-display" class="tab" hidden></div>
+  </aside>
+  <section id="viewport">
+    <div id="legend"></div>
+    <div id="headwrap"><canvas id="head"></canvas></div>
+    <div id="bodywrap"><canvas id="body"></canvas></div>
+    <div id="band" hidden></div>
+    <div id="status"><span id="status-left"></span><span id="status-right"></span></div>
+  </section>
+  <aside id="details" hidden></aside>
+</div>
+<div id="tip" hidden></div>
+<div id="overlay"><div id="overlay-msg">Loading…</div></div>
+<div id="help" hidden>
+  <div class="helpbox">
+    <button class="close" id="helpclose" title="Close (Esc)">&times;</button>
+    <h2>synLTR view</h2>
+    <p>Every LTR retrotransposon locus of the run, along one genome's sequences (the <b>backbone</b>, chosen at
+      <i>Genome</i>). Each row is a genome; its colour at a locus is that genome's state there. Loci the backbone
+      lacks sit at their empty site, so every genome's insertions show on any backbone. Switch the backbone to see
+      the loci another genome has and the backbone cannot place.</p>
+    <h3>Moving around</h3>
+    <ul>
+      <li><b>Drag</b> to pan; <b>Ctrl or &#8984; + scroll</b> (or pinch) to zoom; scroll sideways to pan.</li>
+      <li><b>Double-click</b> to zoom in there (Shift: out); drag along the <b>ruler</b> to zoom to a stretch.</li>
+      <li>Keys: <b>&larr; &rarr;</b> pan (Shift: further), <b>+ &minus;</b> zoom, <b>Home</b> whole sequence,
+        <b>[ ]</b> previous and next locus that passes the filters, <b>/</b> search, <b>Esc</b> close.</li>
+      <li><b>Click</b> a locus to see it in every genome; click a genome's position there to follow that genome
+        instead.</li>
+    </ul>
+    <h3>Zoomed in: one column per locus</h3>
+    <p>States: <b>P</b> intact copy, <b>S</b> solo LTR, <b>T</b> truncated, <b>E</b> empty site (the insertion's
+      site without it), <b>A</b> absent (inferred), <b>D</b> deletion, <b>O</b> other sequence in its place,
+      <b>G</b> assembly gap, <b>U</b> unresolved. Each cell carries its letter when wide enough; <i>Display</i> can pale the calls of lower confidence (tier). The
+      <b>loci</b> track draws each locus as it lies in the backbone (LTRs as taller ends), coloured by how many of
+      the shown genomes carry it: all of those resolved, some, one or none. A triangle marks an insertion the
+      backbone lacks.</p>
+    <h3>Zoomed out: one column per pixel</h3>
+    <p>Each row shows, of the loci in that pixel, the share present (P, S, T), absent (E) and missing (other or
+      unresolved); <i>Display</i> switches this to the fraction present, or the fraction of resolved calls that
+      differ from the backbone, which picks out stretches a genome shares with the backbone. The loci track becomes
+      a histogram of loci per pixel.</p>
+    <h3>Tracks</h3>
+    <p>Drop a GFF3, BED or bedGraph file on the page (or <i>Display</i>, <i>open a track file</i>) to draw it under
+      the loci, in the coordinates of the genome shown.</p>
+    <h3>Filters</h3>
+    <p>Filters choose the loci drawn and counted: family, superfamily, clade, length, how many genomes carry it,
+      whether the backbone does, and flags. <i>Lowest tier</i> treats weaker calls as missing. Hidden genomes
+      (<i>Genomes</i>) leave the counts too.</p>
+    <p class="muted" id="about"></p>
+  </div>
+</div>
+<!--{{CHUNKS}}-->
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+</body>
+</html>

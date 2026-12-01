@@ -25,7 +25,9 @@ pytest                          # everything, about 50 min
 ```
 
 CI (`.github/workflows/tests.yml`) runs the first three checks. pytest turns every warning into an error. A test
-skips when a program it needs (lastz, minimap2, samtools, bcftools, poppler) or msprime is missing.
+skips when a program it needs (lastz, minimap2, samtools, bcftools, poppler, Node 18 or later) or msprime is missing.
+`tests/view/test_core_js.py` runs the genome browser's `core.js` under Node (`NODE=/path/to/node` picks one): its
+data reading, filters, pixel bins and drawing against loci.tsv.
 
 ## How the package is built
 
@@ -38,7 +40,7 @@ layers, and `tests/test_layers.py` fails on any import that goes down or sideway
 | 1 | `routes.assembly`, `routes.library`, `routes.reads` | Evidence routes: each turns its inputs into pair call records. A route never imports another route |
 | 2 | `calls` | The call table: allele states, the locus catalog, its writers (`loci.tsv`, VCF, GFF3, BED), `manifest.json` |
 | 3 | `analyses.geneflow`, `analyses.subgenomes`, `analyses.source` | Analyses on top of the calls |
-| 4 | `plot`, `sim` | Figures; simulators with known truth and the scorer |
+| 4 | `plot`, `sim`, `view` | Figures; simulators with known truth and the scorer; the genome browser (`view/assets/` holds its page: HTML, CSS, JavaScript) |
 | 5, 6 | `cli`, `__main__` | The command line |
 
 A module imports lower ranks, its own unit, or another rank-0 unit (no cycles). A new module must be listed in

@@ -15,7 +15,8 @@ GOLDEN = ROOT / "tests" / "golden"
 # a few files of each step, by the folder the quick start runs it in
 OUTPUTS = {
     "assemblies/out": ("loci.tsv", "pav.vcf.gz", "pav.vcf.gz.tbi", "A1.pav.bed", "pairs/C1__A1.calls.tsv.gz",
-                       "stats.tsv", "findings.txt", "tracts.A1.bed", "overview.png", "overview.pdf", "manifest.json"),
+                       "stats.tsv", "findings.txt", "tracts.A1.bed", "overview.png", "overview.pdf", "manifest.json",
+                       "view/index.html", "view/data/loci.js", "view/data/g0_c0.js"),
     "assemblies/score": ("C1__A1.score.tsv", "C1__A1.confusion.tsv"),
     "libraries/screen": ("pairs/R__D.calls.tsv.gz", "blocks.tsv", "posterior.R.tsv", "tracts.R.bed", "stats.tsv",
                          "findings.txt", "overview.png", "manifest.json"),
